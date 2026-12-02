@@ -21,6 +21,24 @@ use Livewire\Livewire;
 
 class WorksCrudTest extends FeatureTestCase
 {
+    public function test_work_details_show_the_transport_total_when_rate_and_distance_are_available(): void
+    {
+        $user = User::factory()->admin()->create();
+        $work = Work::factory()->forCustomer($user)->create([
+            'transport_rate_in_czk' => 25,
+            'transport_distance_in_km' => '55.50',
+        ]);
+
+        $this->actingAs($user)->get(route('works.show', $work))
+            ->assertSeeTextInOrder(['Celkem za dopravu:', 'CZK 1 387,50']);
+
+        $work->update(['transport_distance_in_km' => null]);
+
+        $this->get(route('works.show', $work))
+            ->assertSeeText('Celkem za dopravu: CZK 0,00')
+            ->assertDontSeeText('CZK 1 387,50');
+    }
+
     public function test_edit_date_controls_unlock_in_sequence_after_setting_each_date(): void
     {
         $this->freezeTime();
@@ -167,6 +185,21 @@ class WorksCrudTest extends FeatureTestCase
         $this->get(route('works.show', $work))->assertOk()->assertSee('Dokončeno');
     }
 
+    public function test_building_type_rejects_free_text_and_persists_a_selected_option(): void
+    {
+        $user = User::factory()->admin()->create();
+        $work = Work::factory()->forCustomer($user)->create(['building_type' => 'House']);
+
+        $component = Livewire::actingAs($user)->test(WorkEdit::class, ['work' => $work])
+            ->assertSet('form.buildingType', 'unknown');
+
+        $component->set('form.buildingType', 'invalid')->call('submit')->assertHasErrors(['form.buildingType']);
+        $component->set('form.buildingType', 'residential')->call('submit')->assertHasNoErrors();
+
+        $this->assertSame('residential', $work->refresh()->building_type);
+        $this->get(route('works.show', $work))->assertSeeText('Bytová');
+    }
+
     public function test_edit_loads_saves_displays_and_clears_work_start_date(): void
     {
         $user = User::factory()->create();
@@ -224,6 +257,7 @@ class WorksCrudTest extends FeatureTestCase
         $work = Work::query()->where('order_id', 'WORK-001')->firstOrFail();
         $this->assertSame($user->id, $work->issue->user_id);
         $this->assertSame('12.30', $work->transport_distance_in_km);
+        $this->assertSame('unknown', $work->building_type);
         $this->assertSame('2026-01-02', $work->day_of_purchase->format('Y-m-d'));
         $this->assertSame('2026-10-20', $work->work_started_at->toDateString());
         $this->assertNull($work->notes);

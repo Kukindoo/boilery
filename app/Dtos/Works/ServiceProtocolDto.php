@@ -17,6 +17,8 @@ class ServiceProtocolDto
         public string $partsTotal,
         public array $assemblyActions,
         public string $assemblyActionsTotal,
+        public string $transportTotal,
+        public string $subtotal,
     ) {}
 
     /** @return array<string, mixed> */
@@ -29,6 +31,8 @@ class ServiceProtocolDto
             'partsTotal' => $this->partsTotal,
             'assemblyActions' => $this->assemblyActions,
             'assemblyActionsTotal' => $this->assemblyActionsTotal,
+            'transportTotal' => $this->transportTotal,
+            'subtotal' => $this->subtotal,
         ];
     }
 }

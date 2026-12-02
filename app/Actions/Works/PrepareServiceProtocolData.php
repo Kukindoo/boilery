@@ -12,8 +12,10 @@ use Illuminate\Database\QueryException;
 use InvalidArgumentException;
 use OverflowException;
 
-class PrepareServiceProtocolData
+readonly class PrepareServiceProtocolData
 {
+    public function __construct(private CalculateTransportTotal $calculateTransportTotal) {}
+
     /**
      * @throws QueryException
      * @throws InvalidArgumentException
@@ -48,6 +50,9 @@ class PrepareServiceProtocolData
             );
         }
 
+        $transportTotalCents = $this->calculateTransportTotal->handle($work);
+        $subtotalCents = $partsTotal->plus($assemblyActionsTotal)->inCents() + $transportTotalCents;
+
         return new ServiceProtocolDto(
             work: $work,
             customer: new ServiceProtocolCustomerDto(
@@ -59,6 +64,8 @@ class PrepareServiceProtocolData
             partsTotal: $partsTotal->format(),
             assemblyActions: $assemblyActions,
             assemblyActionsTotal: $assemblyActionsTotal->format(),
+            transportTotal: Price::formatCents($transportTotalCents),
+            subtotal: Price::formatCents($subtotalCents),
         );
     }
 }

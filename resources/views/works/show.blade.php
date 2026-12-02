@@ -29,7 +29,7 @@
             <x-works.work-repair-info :work="$work"/>
             <livewire:spare-parts.work-spare-parts :work="$work"/>
             <livewire:assembly-actions.work-assembly-actions :work="$work" />
-            <x-works.work-transport-info :work="$work"/>
+            <x-works.work-transport-info :work="$work" :transport-total="$transportTotal"/>
             <x-files.attachment-card :model="$work"/>
 
             @can('viewAny', \Spatie\Activitylog\Models\Activity::class)

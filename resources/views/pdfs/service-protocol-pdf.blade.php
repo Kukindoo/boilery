@@ -477,7 +477,7 @@
             <div class="grid transport-cost-column">
                 <div class="cell center">ujeté km</div>
                 <div class="cell center">{{ $work->formattedTransportDistance() ?? '' }}</div>
-                <div class="cell transport-total-cell amount">{{ $totals['transport'] ?? '' }}</div>
+                <div class="cell transport-total-cell amount">{{ $transportTotal }}</div>
             </div>
         </section>
 

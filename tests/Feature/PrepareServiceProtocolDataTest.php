@@ -9,6 +9,87 @@ use App\Models\Work;
 
 class PrepareServiceProtocolDataTest extends FeatureTestCase
 {
+    public function test_protocol_crosses_out_the_inapplicable_warranty_repair_option(): void
+    {
+        $work = Work::factory()->create(['repair_in_warranty' => null]);
+        $prepareProtocol = app(PrepareServiceProtocolData::class);
+
+        $this->view('pdfs.service-protocol-pdf', $prepareProtocol->handle($work)->toArray())
+            ->assertSee('Záruční oprava: <s>ano</s>/ne', false);
+
+        $work->update(['repair_in_warranty' => 'Ne']);
+
+        $this->view('pdfs.service-protocol-pdf', $prepareProtocol->handle($work)->toArray())
+            ->assertSee('Záruční oprava: <s>ano</s>/ne', false);
+
+        $work->update(['repair_in_warranty' => 'Ano']);
+
+        $this->view('pdfs.service-protocol-pdf', $prepareProtocol->handle($work)->toArray())
+            ->assertSee('Záruční oprava: ano/<s>ne</s>', false);
+    }
+
+    public function test_protocol_marks_building_types_and_leaves_both_options_open_for_unknown(): void
+    {
+        $work = Work::factory()->create();
+        $prepareProtocol = app(PrepareServiceProtocolData::class);
+
+        foreach ([
+            'unknown' => 'Výstavba: bytová/nebytová',
+            'residential' => 'Výstavba: bytová/<s>nebytová</s>',
+            'commercial' => 'Výstavba: <s>bytová</s>/nebytová',
+            'House' => 'Výstavba: bytová/nebytová',
+        ] as $buildingType => $expected) {
+            $work->update(['building_type' => $buildingType]);
+
+            $this->view('pdfs.service-protocol-pdf', $prepareProtocol->handle($work)->toArray())
+                ->assertSee($expected, false);
+        }
+    }
+
+    public function test_protocol_crosses_out_the_inapplicable_warranty_claim_option(): void
+    {
+        $work = Work::factory()->create(['warranty_accepted' => true]);
+        $prepareProtocol = app(PrepareServiceProtocolData::class);
+
+        $this->view('pdfs.service-protocol-pdf', $prepareProtocol->handle($work)->toArray())
+            ->assertSee('Reklamace: uznaná/<s>neuznaná</s>', false);
+
+        $work->update(['warranty_accepted' => false]);
+
+        $this->view('pdfs.service-protocol-pdf', $prepareProtocol->handle($work)->toArray())
+            ->assertSee('Reklamace: <s>uznaná</s>/neuznaná', false);
+    }
+
+    public function test_protocol_subtotal_includes_parts_assembly_actions_and_transport(): void
+    {
+        $work = Work::factory()->create([
+            'transport_rate_in_czk' => 25,
+            'transport_distance_in_km' => '55.50',
+        ]);
+        $part = SparePart::factory()->create(['price_in_cents' => 1745]);
+        $work->spareParts()->attach($part, ['amount' => 3]);
+        $action = AssemblyAction::factory()->create();
+        $work->assemblyActions()->attach($action, ['price_in_cents' => 12560]);
+
+        $data = app(PrepareServiceProtocolData::class)->handle($work);
+
+        $this->view('pdfs.service-protocol-pdf', $data->toArray())
+            ->assertSeeTextInOrder(['Jízdné celkem', 'CZK 1 387,50', 'Součet', 'CZK 1 565,45']);
+    }
+
+    public function test_protocol_renders_a_zero_transport_total_when_transport_is_missing(): void
+    {
+        $work = Work::factory()->create([
+            'transport_rate_in_czk' => null,
+            'transport_distance_in_km' => null,
+        ]);
+
+        $data = app(PrepareServiceProtocolData::class)->handle($work);
+
+        $this->view('pdfs.service-protocol-pdf', $data->toArray())
+            ->assertSee('<div class="cell transport-total-cell amount">CZK 0,00</div>', false);
+    }
+
     public function test_protocol_uses_work_part_amounts_line_totals_and_grand_total(): void
     {
         $work = Work::factory()->create();
@@ -64,6 +145,7 @@ class PrepareServiceProtocolDataTest extends FeatureTestCase
         $this->assertSame([], $data->assemblyActions);
         $this->assertSame('CZK 0,00', $data->assemblyActionsTotal);
         $this->assertSame('CZK 0,00', $data->partsTotal);
+        $this->assertSame('CZK 0,00', $data->subtotal);
         $this->assertStringContainsString('ND celkem', view('pdfs.service-protocol-pdf', $data->toArray())->render());
     }
 

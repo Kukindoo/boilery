@@ -1,4 +1,4 @@
-@props(['work'])
+@props(['work', 'transportTotal'])
 
 <div class="overflow-hidden bg-card-bg shadow-sm sm:rounded-lg dark:bg-card-dark-bg dark:shadow-none dark:inset-ring dark:inset-ring-primary-dark-border/10">
     <div class="px-4 py-6 sm:px-6 flex items-center justify-between">
@@ -44,5 +44,10 @@
                 </dd>
             </div>
         </dl>
+    </div>
+    <div class="flex justify-end border-t border-subtle-border px-4 py-4 sm:px-6 dark:border-primary-dark-border/5">
+        <flux:heading size="lg">
+            Celkem za dopravu: {{ $transportTotal }}
+        </flux:heading>
     </div>
 </div>
