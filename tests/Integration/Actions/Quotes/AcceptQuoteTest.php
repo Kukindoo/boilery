@@ -77,9 +77,9 @@ class AcceptQuoteTest extends IntegrationTestCase
         $this->assertDatabaseHas('works', [
             'issue_id' => $quote->issue_id,
             'order_id' => 'QUOTE-' . $quote->id,
-            'type_of_product' => null,
+            'type_of_product' => 'OKCE 125',
             'boiler_manufacturer' => 'drazice',
-            'type_number' => 'OKCE 125',
+            'type_number' => null,
             'serial_number' => 'SERIAL-123',
             'reported_problem' => 'Water does not heat up.',
             'warranty_accepted' => false,
@@ -91,7 +91,10 @@ class AcceptQuoteTest extends IntegrationTestCase
     public function test_acceptance_keeps_unknown_manufacturer_and_product_type_nullable(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        $quote = Quote::factory()->forCustomer(User::factory()->customer())->create(['boiler_manufacturer' => null]);
+        $quote = Quote::factory()->forCustomer(User::factory()->customer())->create([
+            'boiler_manufacturer' => null,
+            'boiler_type' => null,
+        ]);
 
         $accepted = app(AcceptQuote::class)->handle($quote);
 
