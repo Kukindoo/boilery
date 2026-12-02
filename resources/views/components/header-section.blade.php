@@ -20,7 +20,10 @@
             </div>
 
             <p class="mt-8 text-lg font-medium text-pretty text-muted-text sm:text-xl/8 dark:text-muted-dark-text">
-                Opravujeme a instalujeme bojlery značek Dražice, Ariston and Stiebel&nbsp;Eltron. Nové i záruky.
+                Opravujeme a instalujeme bojlery značek Dražice, Ariston a Stiebel&nbsp;Eltron.
+            </p>
+            <p class="mt-8 text-lg font-medium text-pretty text-muted-text sm:text-xl/8 dark:text-muted-dark-text">
+                Provádíme záruční i pozáruční opravy.
             </p>
             <div class="mt-10 flex items-center justify-center gap-x-6">
                 <a href="#contact-quote-form" class="text-sm/6 font-semibold text-heading-text dark:text-primary-dark-text">
