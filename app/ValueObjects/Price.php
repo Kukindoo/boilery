@@ -41,6 +41,18 @@ final readonly class Price
     }
 
     /**
+     * Format a signed amount in cents using the configured currency and Czech
+     * number formatting, for example 123450 becomes "CZK 1 234,50".
+     */
+    public static function formatCents(int $cents): string
+    {
+        $sign = $cents < 0 ? '-' : '';
+
+        return Config::string('price.currency') . ' ' . $sign . number_format(abs(intdiv($cents, 100)), 0, ',', ' ')
+            . ',' . mb_str_pad((string) abs($cents % 100), 2, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * Calculated totals may exceed the storage limit for a single unit price.
      *
      * @throws InvalidArgumentException
@@ -82,7 +94,6 @@ final readonly class Price
 
     public function format(): string
     {
-        return Config::string('price.currency') . ' ' . number_format(intdiv($this->cents, 100), 0, ',', ' ')
-            . ',' . mb_str_pad((string) ($this->cents % 100), 2, '0', STR_PAD_LEFT);
+        return self::formatCents($this->cents);
     }
 }
