@@ -10,6 +10,16 @@ use Livewire\Livewire;
 
 class WorkScheduleTest extends FeatureTestCase
 {
+    public function test_calendar_preview_uses_the_signed_in_users_email(): void
+    {
+        $user = User::factory()->admin()->create(['email' => 'scheduler+work@example.com']);
+        $work = Work::factory()->create();
+
+        $component = Livewire::actingAs($user)->test(WorkSchedule::class, ['work' => $work]);
+
+        $component->assertSeeHtml('src="https://calendar.google.com/calendar/embed?src=scheduler%2Bwork%40example.com&amp;');
+    }
+
     public function test_schedule_can_be_set_in_prague_time_and_stored_in_utc(): void
     {
         $user = User::factory()->admin()->create();

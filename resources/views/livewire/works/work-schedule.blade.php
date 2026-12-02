@@ -36,6 +36,7 @@
         <flux:modal :name="'work-schedule-' . $form->work->id" class="md:w-96">
             <form wire:submit="submit" class="space-y-6">
                 <flux:heading size="lg">Naplánovat zakázku</flux:heading>
+                <iframe src="https://calendar.google.com/calendar/embed?src={{ rawurlencode(auth()->user()->email) }}&amp;ctz=Europe%2FPrague&amp;hl=cs&amp;showPrint=0&amp;showCalendars=0&amp;showTz=0" style="border: 0" width="320" height="300" frameborder="0" scrolling="no"></iframe>
                 <flux:date-picker wire:model="form.scheduleDate" label="Datum"
                                   :min="$form->work->work_accepted_at?->format('Y-m-d')" clearable/>
                 <flux:error name="form.scheduleDate"/>
