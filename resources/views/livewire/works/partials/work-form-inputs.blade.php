@@ -1,5 +1,6 @@
 @php
     use App\Enums\BoilerManufacturers;
+    use App\Enums\BuildingType;
     use App\Enums\WorkStatus;
 @endphp
 
@@ -92,7 +93,14 @@
         </x-stellaris.livewire.forms.side-to-side.field>
 
         <x-stellaris.livewire.forms.side-to-side.field label="Typ budovy">
-            <flux:input wire:model="form.buildingType"/>
+            <flux:select wire:model="form.buildingType" variant="listbox">
+                @foreach (BuildingType::cases() as $buildingType)
+                    <flux:select.option :value="$buildingType->value">
+                        {{ $buildingType->label() }}
+                    </flux:select.option>
+                @endforeach
+            </flux:select>
+            <flux:error name="form.buildingType" />
         </x-stellaris.livewire.forms.side-to-side.field>
 
         <x-stellaris.livewire.forms.side-to-side.field label="Oprava v záruce">

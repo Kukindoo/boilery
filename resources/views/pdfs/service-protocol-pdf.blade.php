@@ -1,9 +1,10 @@
 {{-- Standalone A4 view. All data is optional so the form can also be printed blank.
      CSS Grid requires a browser-based PDF renderer (such as Browsershot), not Dompdf.
      Optional presentation data: $customer (DTO), $parts (DTO list), $partsTotal,
-     $assemblyActions (DTO list), $assemblyActionsTotal and $totals (array).
+     $assemblyActions (DTO list), $assemblyActionsTotal, $transportTotal and $subtotal.
      Monetary values are supplied already formatted; this view performs no calculations. --}}
-        <!DOCTYPE html>
+@use('App\Enums\BuildingType')
+<!DOCTYPE html>
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
@@ -108,7 +109,9 @@
 
         .protocol-header .order-cell,
         .protocol-header .brand-cell,
-        .protocol-header .company-cell {
+        .protocol-header .company-cell,
+        .product-type-cell,
+        .product-number-cell {
             border-bottom: .4mm solid #000;
         }
 
@@ -270,6 +273,10 @@
             border-left: .4mm solid #000;
         }
 
+        .price-totals-column .amount.center {
+            text-align: center;
+        }
+
         .signatures-section {
             grid-template-columns: 28% 36% 36%;
         }
@@ -344,16 +351,34 @@
                 <span>Výr. číslo:</span><span>{{ $work->serial_number ?? '' }}</span>
             </div>
             <div class="cell product-claim-cell divide">
-                Reklamace: {{ isset($work) ? ($work->warranty_accepted ? 'uznaná' : 'neuznaná') : 'uznaná / neuznaná' }}
+                @if ($work->warranty_accepted)
+                    Reklamace: uznaná/<s>neuznaná</s>
+                @else
+                    Reklamace: <s>uznaná</s>/neuznaná
+                @endif
             </div>
             <div class="cell product-purchase-cell divide">
                 Datum zakoupení ohřívače:<br>{{ isset($work) ? $work->day_of_purchase?->format('d.m.Y') : '' }}
             </div>
             <div class="cell product-warranty-cell">
-                Záruční oprava: {{ $work->repair_in_warranty ? 'ano': 'ne' }}
+                @php($repairInWarranty = mb_strtolower(trim($work->repair_in_warranty ?? '')))
+                @if (in_array($repairInWarranty, ['', '0', 'ne', 'no', 'false'], true))
+                    Záruční oprava: <s>ano</s>/ne
+                @else
+                    Záruční oprava: ano/<s>ne</s>
+                @endif
             </div>
             <div class="cell product-building-cell">
-                Výstavba: {{ $work->building_type ?? 'neznámá' }}
+                @switch($work->buildingType())
+                    @case(BuildingType::RESIDENTIAL)
+                        Výstavba: bytová/<s>nebytová</s>
+                        @break
+                    @case(BuildingType::COMMERCIAL)
+                        Výstavba: <s>bytová</s>/nebytová
+                        @break
+                    @default
+                        Výstavba: bytová/nebytová
+                @endswitch
             </div>
         </header>
 
@@ -488,11 +513,11 @@
             </div>
             <div class="grid price-totals-column">
                 <div class="cell center">Součet</div>
-                <div class="cell amount">{{ $totals['subtotal'] ?? '' }}</div>
+                <div class="cell amount center">{{ $subtotal }}</div>
                 <div class="cell center">DPH</div>
-                <div class="cell amount">{{ $totals['vat'] ?? '' }}</div>
+                <div class="cell amount center">CZK 0</div>
                 <strong class="cell center">Celkem</strong><strong
-                        class="cell amount">{{ $totals['total'] ?? '' }}</strong>
+                        class="cell amount center">{{ $subtotal }}</strong>
             </div>
         </section>
 

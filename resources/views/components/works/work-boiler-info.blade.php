@@ -7,7 +7,7 @@
         'Typové číslo' => $work->type_number ?? '—',
         'Výrobní číslo' => $work->serial_number ?? '—',
         'Datum nákupu' => $work->day_of_purchase?->format('d-m-Y') ?? '—',
-        'Typ budovy' => $work->building_type ?? '—',
+        'Typ budovy' => $work->buildingType()->label(),
         'Oprava v záruce' => $work->repair_in_warranty ?? '—',
         'Záruka uznána' => $work->warranty_accepted ? 'Ano' : 'Ne',
     ];

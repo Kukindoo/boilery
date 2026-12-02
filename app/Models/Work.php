@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Contracts\OwnsFiles;
 use App\Enums\BoilerManufacturers;
+use App\Enums\BuildingType;
 use App\Enums\FileTypes;
 use App\Enums\PdfGenerationStatus;
 use App\Enums\WorkStatus;
@@ -53,6 +54,10 @@ class Work extends Model implements OwnsFiles
 {
     use HasFactory, LogsActivity, SoftDeletes;
     use HasIssueFiles;
+
+    protected $attributes = [
+        'building_type' => BuildingType::UNKNOWN->value,
+    ];
 
     protected $fillable = [
         'issue_id',
@@ -113,6 +118,11 @@ class Work extends Model implements OwnsFiles
         $distance = $this->transport_distance_in_km;
 
         return $distance === null ? null : preg_replace('/\.00$/', '', (string) $distance);
+    }
+
+    public function buildingType(): BuildingType
+    {
+        return BuildingType::tryFrom($this->building_type ?? '') ?? BuildingType::UNKNOWN;
     }
 
     public function hasServiceProtocol(): bool

@@ -6,6 +6,7 @@ use App\Actions\Works\CreateWork;
 use App\Actions\Works\UpdateWork;
 use App\Dtos\Works\WorkDto;
 use App\Enums\BoilerManufacturers;
+use App\Enums\BuildingType;
 use App\Enums\Permissions;
 use App\Enums\WorkStatus;
 use App\Models\Issue;
@@ -55,7 +56,7 @@ class WorkForm extends Form
 
     public ?string $dayOfPurchase = null;
 
-    public ?string $buildingType = null;
+    public string $buildingType = BuildingType::UNKNOWN->value;
 
     public ?string $reportedProblem = null;
 
@@ -97,7 +98,7 @@ class WorkForm extends Form
         $this->warrantyAccepted = $work->warranty_accepted;
         $this->repairInWarranty = $work->repair_in_warranty;
         $this->dayOfPurchase = $work->day_of_purchase?->format('Y-m-d');
-        $this->buildingType = $work->building_type;
+        $this->buildingType = $work->buildingType()->value;
         $this->reportedProblem = $work->reported_problem;
         $this->workAcceptedAt = $work->work_accepted_at?->format('Y-m-d');
         $this->workStartedAt = $work->work_started_at?->format('Y-m-d');
@@ -124,7 +125,7 @@ class WorkForm extends Form
             'warrantyAccepted' => ['boolean'],
             'repairInWarranty' => ['nullable', 'string', 'max:255'],
             'dayOfPurchase' => ['nullable', 'date_format:Y-m-d'],
-            'buildingType' => ['nullable', 'string', 'max:255'],
+            'buildingType' => ['required', Rule::enum(BuildingType::class)],
             'reportedProblem' => ['nullable', 'string', 'max:255'],
             'workAcceptedAt' => ['required_with:workStartedAt,workCompletedAt', 'nullable', 'date_format:Y-m-d'],
             'workStartedAt' => ['required_with:workCompletedAt', 'nullable', 'date_format:Y-m-d', 'after_or_equal:workAcceptedAt'],
@@ -199,7 +200,7 @@ class WorkForm extends Form
             warrantyAccepted: $this->warrantyAccepted,
             repairInWarranty: ($this->repairInWarranty === '' ? null : $this->repairInWarranty),
             dayOfPurchase: ($this->dayOfPurchase === '' ? null : $this->dayOfPurchase),
-            buildingType: ($this->buildingType === '' ? null : $this->buildingType),
+            buildingType: $this->buildingType,
             reportedProblem: ($this->reportedProblem === '' ? null : $this->reportedProblem),
             workAcceptedAt: ($this->workAcceptedAt === '' ? null : $this->workAcceptedAt),
             workStartedAt: ($this->workStartedAt === '' ? null : $this->workStartedAt),
