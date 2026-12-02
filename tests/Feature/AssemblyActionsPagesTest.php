@@ -62,10 +62,17 @@ class AssemblyActionsPagesTest extends FeatureTestCase
         Role::findById(Roles::CUSTOMER->value)->givePermissionTo(Permissions::ASSEMBLY_ACTION_VIEW_ALL->label());
         $action = AssemblyAction::factory()->create();
 
-        $this->actingAs($customer)->get(route('assembly-actions.index'))
-            ->assertOk()->assertSee($action->name)
+        $catalog = $this->actingAs($customer)->get(route('assembly-actions.index'))
+            ->assertOk()
             ->assertDontSee('href="' . route('assembly-actions.create') . '"', false)
             ->assertDontSee('href="' . route('assembly-actions.edit', $action) . '"', false);
+        $detailUrl = preg_quote(route('assembly-actions.show', $action), '~');
+        $actionName = preg_quote(e($action->name), '~');
+        $this->assertMatchesRegularExpression(
+            '~<a\b[^>]*\bhref="' . $detailUrl . '"[^>]*>\s*' . $actionName . '\s*</a>~',
+            $catalog->getContent(),
+        );
+
         $this->get(route('assembly-actions.show', $action))
             ->assertOk()->assertSee($action->name)
             ->assertDontSee('href="' . route('assembly-actions.edit', $action) . '"', false);

@@ -28,7 +28,13 @@ class SparePartsPagesTest extends FeatureTestCase
         $part = SparePart::factory()->create();
         $this->actingAs($user);
 
-        $this->get(route('spare-parts.index'))->assertOk()->assertSeeLivewire(SparePartsTable::class);
+        $catalog = $this->get(route('spare-parts.index'))->assertOk()->assertSeeLivewire(SparePartsTable::class);
+        $detailUrl = preg_quote(route('spare-parts.show', $part), '~');
+        $partName = preg_quote(e($part->name), '~');
+        $this->assertMatchesRegularExpression(
+            '~<a\b[^>]*\bhref="' . $detailUrl . '"[^>]*>\s*' . $partName . '\s*</a>~',
+            $catalog->getContent(),
+        );
         $this->get(route('spare-parts.create'))->assertOk()->assertSeeLivewire(SparePartCreate::class);
         $this->get(route('spare-parts.show', $part))->assertOk()->assertSee($part->name)
             ->assertSee('Upravit')

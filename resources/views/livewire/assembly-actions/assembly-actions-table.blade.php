@@ -21,7 +21,9 @@
             @forelse ($this->assemblyActions as $assemblyAction)
                 <flux:table.row :key="$assemblyAction->id">
                     <flux:table.cell>
-                        {{ $assemblyAction->name }}
+                        <flux:link :href="route('assembly-actions.show', $assemblyAction)">
+                            {{ $assemblyAction->name }}
+                        </flux:link>
                     </flux:table.cell>
                     <flux:table.cell>
                         {{ $assemblyAction->description ?? '—' }}

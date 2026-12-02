@@ -17,7 +17,11 @@
         <flux:table.rows>
             @forelse ($this->spareParts as $sparePart)
                 <flux:table.row :key="$sparePart->id">
-                    <flux:table.cell>{{ $sparePart->name }}</flux:table.cell>
+                    <flux:table.cell>
+                        <flux:link :href="route('spare-parts.show', $sparePart)">
+                            {{ $sparePart->name }}
+                        </flux:link>
+                    </flux:table.cell>
                     <flux:table.cell>{{ $sparePart->part_number ?? '—' }}</flux:table.cell>
                     <flux:table.cell>
                         {{ $sparePart->formattedPrice() }}
