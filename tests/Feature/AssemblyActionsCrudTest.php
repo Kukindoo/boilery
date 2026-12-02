@@ -29,15 +29,13 @@ class AssemblyActionsCrudTest extends FeatureTestCase
     public function test_create_edit_soft_delete_restore_and_force_delete(): void
     {
         $this->staff();
-        Livewire::test(AssemblyActionCreate::class)->set('form.code', '  AA-01  ')->set('form.name', '  Kontrola  ')
+        Livewire::test(AssemblyActionCreate::class)->set('form.name', '  Kontrola  ')
             ->set('form.description', 'Popis')->call('submit')->assertHasNoErrors();
         $action = AssemblyAction::query()->sole();
         $this->assertSame('Kontrola', $action->name);
-        $this->assertSame('AA-01', $action->code);
         Livewire::test(AssemblyActionEdit::class, ['assemblyAction' => $action])
-            ->assertSet('form.code', 'AA-01')->set('form.code', 'AA-02')->set('form.name', 'Oprava')->set('form.description', '')->call('submit')->assertRedirect(route('assembly-actions.show', $action));
+            ->set('form.name', 'Oprava')->set('form.description', '')->call('submit')->assertRedirect(route('assembly-actions.show', $action));
         $this->assertSame('Oprava', $action->refresh()->name);
-        $this->assertSame('AA-02', $action->code);
         $this->assertNull($action->description);
         Livewire::test(Deletion::class, ['model' => $action, 'heading' => 'Smazat?', 'text' => 'Potvrďte odstranění.'])->call('confirmDelete')->call('delete')->assertHasNoErrors();
         $this->assertSoftDeleted($action);
@@ -186,7 +184,7 @@ class AssemblyActionsCrudTest extends FeatureTestCase
         $this->staff();
         $work = Work::factory()->create();
         $action = app(CreateAssemblyAction::class)
-            ->handle(new AssemblyActionDto('Kontrola', null, 'AA-01'));
+            ->handle(new AssemblyActionDto('Kontrola', null));
         app(AttachAssemblyActionToWork::class)->handle($work, $action, Price::fromCents(1745));
         app(DetachAssemblyActionFromWork::class)->handle($work, $action);
         $this->assertDatabaseHas('activity_log', [
@@ -201,31 +199,6 @@ class AssemblyActionsCrudTest extends FeatureTestCase
             'log_name' => 'assembly_actions', 'event' => 'action_completed',
             'description' => 'Assembly action detached from work', 'subject_id' => $action->id,
         ]);
-    }
-
-    #[TestWith(['', 'required'])]
-    #[TestWith(['   ', 'required'])]
-    #[TestWith([256, 'max'])]
-    public function test_code_is_required_and_limited_to_255_characters(string|int $code, string $rule): void
-    {
-        $this->staff();
-        $code = is_int($code) ? str_repeat('a', $code) : $code;
-        Livewire::test(AssemblyActionCreate::class)->set('form.name', 'Montáž')
-            ->set('form.code', $code)->call('submit')->assertHasErrors(['form.code' => $rule]);
-        $this->assertDatabaseCount('assembly_actions', 0);
-    }
-
-    public function test_code_can_be_searched_sorted_and_selected_when_adding_to_work(): void
-    {
-        $this->staff();
-        $first = AssemblyAction::factory()->create(['name' => 'First action', 'code' => 'AA-01']);
-        $second = AssemblyAction::factory()->create(['name' => 'Second action', 'code' => 'BB-02']);
-        Livewire::test(AssemblyActionsTable::class)->set('search', 'BB-02')
-            ->assertSee('Second action')->assertDontSee('First action')
-            ->set('search', '')->call('sort', 'code')->assertSeeInOrder(['AA-01', 'BB-02'])
-            ->call('sort', 'code')->assertSeeInOrder(['BB-02', 'AA-01']);
-        Livewire::test(WorkAssemblyActionAdd::class, ['work' => Work::factory()->create()])
-            ->assertSee($first->code)->assertSee($second->code);
     }
 
     private function staff(): User

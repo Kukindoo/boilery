@@ -468,7 +468,7 @@
             @for ($row = 0; $row < 4; $row++)
                 <div class="grid labour-row item-row">
                     <div class="cell">
-                        {{ $assemblyActions[$row]->code ?? '' }}
+
                     </div>
                     <div class="cell">
                         {{ $assemblyActions[$row]->name ?? '' }}

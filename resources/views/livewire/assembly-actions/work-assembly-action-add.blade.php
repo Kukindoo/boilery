@@ -10,7 +10,7 @@
             <flux:select wire:model.live="form.assemblyActionId" variant="combobox" label="Pracovní úkon" placeholder="Hledejte podle názvu nebo kódu" empty="Žádné pracovní úkony nenalezeny.">
                 @foreach ($availableActions as $action)
                     <flux:select.option :value="$action->id">
-                        {{ $action->code !== '' ? $action->code.' – ' : '' }}{{ $action->name }}
+                        {{ $action->name }}
                     </flux:select.option>
                 @endforeach
             </flux:select>

@@ -5,9 +5,6 @@
     <flux:table>
         <flux:table.columns>
             <flux:table.column>
-                Kód
-            </flux:table.column>
-            <flux:table.column>
                 Název
             </flux:table.column>
             <flux:table.column>
@@ -28,7 +25,7 @@
                 />
             @empty
                 <flux:table.row>
-                    <flux:table.cell colspan="4">
+                    <flux:table.cell colspan="3">
                         K zakázce nejsou přidány žádné pracovní úkony.
                     </flux:table.cell>
                 </flux:table.row>

@@ -13,7 +13,6 @@ use Illuminate\Support\Carbon;
 /**
  * @property-read Pivot $pivot
  * @property int $id
- * @property string $code
  * @property string $name
  * @property ?string $description
  * @property ?Carbon $created_at
@@ -25,7 +24,7 @@ class AssemblyAction extends Model
     /** @use HasFactory<AssemblyActionFactory> */
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['code', 'name', 'description'];
+    protected $fillable = ['name', 'description'];
 
     /** @return BelongsToMany<Work, $this> */
     public function works(): BelongsToMany

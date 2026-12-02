@@ -1,6 +1,5 @@
 @php
     $fields = [
-        "Kód" => $assemblyAction->code,
         "Název" => $assemblyAction->name,
         "Popis" => $assemblyAction->description ?? '—',
         "Vytvořeno" => $assemblyAction->created_at?->format('d-m-Y H:i') ?? '—',

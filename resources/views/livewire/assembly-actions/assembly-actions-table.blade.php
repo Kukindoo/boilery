@@ -7,9 +7,6 @@
     </x-slot>
     <flux:table :paginate="$this->assemblyActions">
         <flux:table.columns>
-            <flux:table.column sortable :sorted="$sortBy === 'code'" :direction="$sortDirection" wire:click="sort('code')">
-                Kód
-            </flux:table.column>
             <flux:table.column sortable :sorted="$sortBy === 'name'" :direction="$sortDirection" wire:click="sort('name')">
                 Název
             </flux:table.column>
@@ -24,9 +21,6 @@
             @forelse ($this->assemblyActions as $assemblyAction)
                 <flux:table.row :key="$assemblyAction->id">
                     <flux:table.cell>
-                        {{ $assemblyAction->code }}
-                    </flux:table.cell>
-                    <flux:table.cell>
                         {{ $assemblyAction->name }}
                     </flux:table.cell>
                     <flux:table.cell>
@@ -38,7 +32,7 @@
                 </flux:table.row>
             @empty
                 <flux:table.row>
-                    <flux:table.cell colspan="4">
+                    <flux:table.cell colspan="3">
                         Žádné pracovní úkony.
                     </flux:table.cell>
                 </flux:table.row>

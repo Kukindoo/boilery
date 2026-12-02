@@ -1,8 +1,5 @@
 <flux:table.row>
     <flux:table.cell>
-        {{ $action->code }}
-    </flux:table.cell>
-    <flux:table.cell>
         @can('view', $action)
             <flux:link :href="route('assembly-actions.show', $action)">
                 {{ $action->name }}

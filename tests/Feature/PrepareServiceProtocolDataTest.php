@@ -170,8 +170,8 @@ class PrepareServiceProtocolDataTest extends FeatureTestCase
     {
         $work = Work::factory()->create(['work_performed_description' => 'Existing repair description']);
         $otherWork = Work::factory()->create();
-        $first = AssemblyAction::factory()->create(['name' => 'Montáž ohřívače', 'code' => 'M-001']);
-        $second = AssemblyAction::factory()->create(['name' => 'Kontrola zapojení', 'code' => 'K-002']);
+        $first = AssemblyAction::factory()->create(['name' => 'Montáž ohřívače']);
+        $second = AssemblyAction::factory()->create(['name' => 'Kontrola zapojení']);
         $unrelated = AssemblyAction::factory()->create(['name' => 'Unrelated action']);
         $work->assemblyActions()->attach($first, ['price_in_cents' => 1745]);
         $work->assemblyActions()->attach($second, ['price_in_cents' => 2500]);
@@ -180,7 +180,6 @@ class PrepareServiceProtocolDataTest extends FeatureTestCase
 
         $data = app(PrepareServiceProtocolData::class)->handle($work);
         $this->assertCount(2, $data->assemblyActions);
-        $this->assertSame('M-001', $data->assemblyActions[0]->code);
         $this->assertSame('Montáž ohřívače', $data->assemblyActions[0]->name);
         $this->assertSame('CZK 17,45', $data->assemblyActions[0]->price);
         $this->assertSame('Kontrola zapojení', $data->assemblyActions[1]->name);
@@ -190,8 +189,6 @@ class PrepareServiceProtocolDataTest extends FeatureTestCase
         $html = view('pdfs.service-protocol-pdf', $data->toArray())->render();
         preg_match('/<section class="grid labour-section section".*?<\/section>/s', $html, $matches);
         $this->assertStringContainsString('Montáž ohřívače', $matches[0]);
-        $this->assertStringContainsString('M-001', $matches[0]);
-        $this->assertStringContainsString('K-002', $matches[0]);
         $this->assertStringContainsString('Kontrola zapojení', $matches[0]);
         $this->assertStringContainsString('CZK 17,45', $matches[0]);
         $this->assertStringContainsString('CZK 42,45', $matches[0]);

@@ -44,7 +44,6 @@ readonly class PrepareServiceProtocolData
             $price = Price::fromCents((int) $action->pivot->getAttribute('price_in_cents'));
             $assemblyActionsTotal = $assemblyActionsTotal->plus($price);
             $assemblyActions[] = new ServiceProtocolAssemblyActionDto(
-                code: $action->code,
                 name: $action->name,
                 price: $price->format(),
             );

@@ -23,14 +23,13 @@ class AssemblyActionsPagesTest extends FeatureTestCase
         $user = User::factory()->create();
         $user->assignRole(Role::findById($roleId));
         Role::findById($roleId)->givePermissionTo(Permissions::WORK_VIEW_ALL->label());
-        $action = AssemblyAction::factory()->create(['code' => '<script>code</script>', 'name' => '<script>name</script>', 'description' => '<script>description</script>']);
+        $action = AssemblyAction::factory()->create(['name' => '<script>name</script>', 'description' => '<script>description</script>']);
         $work = Work::factory()->create();
 
         $this->actingAs($user)->get(route('assembly-actions.index'))->assertOk()->assertSee('Pracovní úkony');
         $this->get(route('assembly-actions.create'))->assertSeeLivewire(AssemblyActionCreate::class);
         $this->get(route('assembly-actions.edit', $action))->assertSeeLivewire(AssemblyActionEdit::class);
         $this->get(route('assembly-actions.show', $action))->assertOk()
-            ->assertSee($action->code)->assertDontSee($action->code, false)
             ->assertSee($action->name)->assertDontSee($action->name, false)
             ->assertSee($action->description)->assertDontSee($action->description, false);
         $this->get(route('works.show', $work))->assertSeeLivewire(WorkAssemblyActions::class);
@@ -64,11 +63,11 @@ class AssemblyActionsPagesTest extends FeatureTestCase
         $action = AssemblyAction::factory()->create();
 
         $this->actingAs($customer)->get(route('assembly-actions.index'))
-            ->assertOk()->assertSee($action->code)->assertSee($action->name)
+            ->assertOk()->assertSee($action->name)
             ->assertDontSee('href="' . route('assembly-actions.create') . '"', false)
             ->assertDontSee('href="' . route('assembly-actions.edit', $action) . '"', false);
         $this->get(route('assembly-actions.show', $action))
-            ->assertOk()->assertSee($action->code)->assertSee($action->name)
+            ->assertOk()->assertSee($action->name)
             ->assertDontSee('href="' . route('assembly-actions.edit', $action) . '"', false);
         $this->from(route('home'))->get(route('assembly-actions.create'))
             ->assertStatus(303)->assertRedirect(route('home'))

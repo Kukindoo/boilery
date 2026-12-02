@@ -20,16 +20,16 @@ class ServiceProtocolPreviewTest extends FeatureTestCase
     {
         Http::preventStrayRequests();
         $work = Work::factory()->create();
-        $action = AssemblyAction::factory()->create(['code' => 'PREVIEW-01', 'name' => 'New protocol assembly action']);
+        $action = AssemblyAction::factory()->create(['name' => 'New protocol assembly action']);
         Livewire::actingAs(User::factory()->admin()->create());
         $preview = Livewire::test(ServiceProtocolPreview::class, ['work' => $work])
-            ->assertDontSee('PREVIEW-01');
+            ->assertDontSee('New protocol assembly action');
 
         Livewire::test(WorkAssemblyActionAdd::class, ['work' => $work])
             ->set('form.assemblyActionId', $action->id)->set('form.price', '17,45')
             ->call('submit')->assertHasNoErrors()->assertDispatched('assembly-action-added');
         $preview->dispatch('assembly-action-added')
-            ->assertSee('PREVIEW-01')->assertSee('New protocol assembly action')->assertSee('CZK 17,45');
+            ->assertSee('New protocol assembly action')->assertSee('CZK 17,45');
 
         $row = Livewire::test(WorkAssemblyActionRow::class, [
             'work' => $work, 'action' => $action, 'priceInCents' => 1745,
@@ -39,7 +39,7 @@ class ServiceProtocolPreviewTest extends FeatureTestCase
         $preview->dispatch('assembly-actions-changed')->assertSee('CZK 25,50')->assertDontSee('CZK 17,45');
 
         $row->call('delete')->assertDispatched('assembly-actions-changed');
-        $preview->dispatch('assembly-actions-changed')->assertDontSee('PREVIEW-01')->assertDontSee('CZK 25,50');
+        $preview->dispatch('assembly-actions-changed')->assertDontSee('New protocol assembly action')->assertDontSee('CZK 25,50');
         Http::assertNothingSent();
         $this->assertTrue($work->files()->doesntExist());
     }

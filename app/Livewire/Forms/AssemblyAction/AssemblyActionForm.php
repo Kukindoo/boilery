@@ -16,8 +16,6 @@ class AssemblyActionForm extends Form
     #[Locked]
     public ?AssemblyAction $assemblyAction = null;
 
-    public string $code = '';
-
     public string $name = '';
 
     public ?string $description = null;
@@ -25,7 +23,6 @@ class AssemblyActionForm extends Form
     public function initForm(AssemblyAction $assemblyAction): void
     {
         $this->assemblyAction = $assemblyAction;
-        $this->code = $assemblyAction->code;
         $this->name = $assemblyAction->name;
         $this->description = $assemblyAction->description;
     }
@@ -35,7 +32,6 @@ class AssemblyActionForm extends Form
     {
         Gate::authorize('create', AssemblyAction::class);
 
-        $this->code = mb_trim($this->code);
         $this->name = mb_trim($this->name);
         $this->validate();
 
@@ -49,7 +45,6 @@ class AssemblyActionForm extends Form
         $assemblyAction = AssemblyAction::query()->findOrFail($this->assemblyAction->id);
         Gate::authorize('update', $assemblyAction);
 
-        $this->code = mb_trim($this->code);
         $this->name = mb_trim($this->name);
         $this->validate();
 
@@ -60,7 +55,6 @@ class AssemblyActionForm extends Form
     protected function rules(): array
     {
         return [
-            'code' => ['required', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:10000'],
         ];
@@ -71,7 +65,6 @@ class AssemblyActionForm extends Form
         return new AssemblyActionDto(
             name: $this->name,
             description: filled($this->description) ? mb_trim($this->description) : null,
-            code: $this->code,
         );
     }
 }

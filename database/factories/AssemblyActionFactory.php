@@ -11,9 +11,8 @@ class AssemblyActionFactory extends Factory
     public function definition(): array
     {
         return [
-            'code' => fake()->bothify('AA-####'),
             'name' => fake()->words(3, true),
-            'description' => fake()->sentence()
+            'description' => fake()->sentence(),
         ];
     }
 }
