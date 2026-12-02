@@ -163,6 +163,22 @@
             gap: 1mm;
         }
 
+        .product-field {
+            grid-template-columns: 38% minmax(0, 1fr);
+            align-items: stretch;
+            gap: 0;
+            padding: 0;
+        }
+
+        .product-field > span {
+            min-width: 0;
+            padding: 1mm;
+        }
+
+        .product-field > span + span {
+            border-left: .4mm solid #000;
+        }
+
         .customer-section {
             grid-template-columns: 65% 35%;
         }
@@ -345,13 +361,13 @@
                 <div>bojleryzavacky@seznam.cz</div>
             </div>
 
-            <div class="cell field product-type-cell divide">
+            <div class="cell field product-field product-type-cell divide">
                 <span>Typ výrobku:</span><span>{{ $work->type_of_product ?? '' }}</span>
             </div>
-            <div class="cell field product-number-cell divide">
+            <div class="cell field product-field product-number-cell divide">
                 <span>Typové číslo:</span><span>{{ $work->type_number ?? '' }}</span>
             </div>
-            <div class="cell field product-serial-cell divide">
+            <div class="cell field product-field product-serial-cell divide">
                 <span>Výr. číslo:</span><span>{{ $work->serial_number ?? '' }}</span>
             </div>
             <div class="cell product-claim-cell divide">
