@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
@@ -60,6 +61,18 @@ class Issue extends Model implements OwnsFiles
     public function works(): HasMany
     {
         return $this->hasMany(Work::class);
+    }
+
+    /** @return HasOne<Work, $this> */
+    public function latestWork(): HasOne
+    {
+        return $this->works()->one()->ofMany(['created_at' => 'max', 'id' => 'max']);
+    }
+
+    /** @return HasOne<Quote, $this> */
+    public function latestQuote(): HasOne
+    {
+        return $this->quotes()->one()->ofMany(['created_at' => 'max', 'id' => 'max']);
     }
 
     public function isFileOwner(User $user): bool

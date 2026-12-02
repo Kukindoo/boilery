@@ -13,6 +13,11 @@ class IssuePolicy
         return $user->can(Permissions::ISSUE_VIEW_ALL->label());
     }
 
+    public function exportPdf(User $user): bool
+    {
+        return $this->viewAny($user) && $user->can(Permissions::PDF_GENERATE_ALL->label());
+    }
+
     public function create(User $user): bool
     {
         return $user->can(Permissions::ISSUE_CREATE_ALL->label())
