@@ -6,10 +6,13 @@ use App\Models\Work;
 
 class CalculateTransportTotal
 {
-    public function handle(Work $work): string
+    /**
+     * Return the total transport charge in cents.
+     */
+    public function handle(Work $work): int
     {
-        $total = ($work->transport_rate_in_czk ?? 0) * (float) ($work->transport_distance_in_km ?? 0);
+        $distanceInHundredths = (int) round((float) ($work->transport_distance_in_km ?? 0) * 100);
 
-        return config('price.currency') . ' ' . number_format($total, 2, ',', ' ');
+        return ($work->transport_rate_in_czk ?? 0) * $distanceInHundredths;
     }
 }
