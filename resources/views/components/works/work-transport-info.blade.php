@@ -32,7 +32,7 @@
                     Vzdálenost (km)
                 </dt>
                 <dd class="mt-1 text-sm/6 text-body-text sm:col-span-2 sm:mt-0 dark:text-muted-dark-text">
-                    {{ $work->transport_distance_in_km ?? '—' }}
+                    {{ $work->formattedTransportDistance() ?? '—' }}
                 </dd>
             </div>
             <div class="px-4 py-6 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">

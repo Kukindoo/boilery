@@ -108,6 +108,13 @@ class Work extends Model implements OwnsFiles
         return $this->belongsToMany(AssemblyAction::class)->withPivot('price_in_cents')->withTimestamps();
     }
 
+    public function formattedTransportDistance(): ?string
+    {
+        $distance = $this->transport_distance_in_km;
+
+        return $distance === null ? null : preg_replace('/\.00$/', '', (string) $distance);
+    }
+
     public function hasServiceProtocol(): bool
     {
         return $this->files()->where('file_type', FileTypes::SERVICE_PROTOCOL->value)->exists();
