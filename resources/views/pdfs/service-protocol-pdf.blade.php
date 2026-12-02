@@ -175,6 +175,10 @@
             grid-template-rows: 1fr 1fr;
         }
 
+        .work-dates-column .cell + .cell {
+            border-top: .4mm solid #000;
+        }
+
         .text-section {
             grid-template-rows: auto minmax(0, 1fr);
         }
