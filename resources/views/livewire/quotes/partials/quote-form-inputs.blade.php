@@ -120,7 +120,7 @@
         </flux:radio.group>
     </div>
 
-    @if($form->boilerUnderWarranty == 'yes')
+    @if($form->boilerUnderWarranty == 'yes' && $form->boilerManufacturer !== BoilerManufacturers::STIEBEL && $form->boilerManufacturer !== BoilerManufacturers::UNKNOWN && $form->boilerManufacturer !== null)
         <div class="sm:col-span-2">
             @if (is_null($form->fileWarrantyDocument))
                 <flux:file-upload wire:model.live="form.fileWarrantyDocument" label="Záruční list">
